@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Baby Alphabet</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+    background: #fef9c3;
+    overflow: hidden;
+    user-select: none;
+    transition: background-color 0.4s;
+  }
+
+  #prompt {
+    font-size: 2.5rem;
+    color: #a16207;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  #letter-display {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  #letters {
+    font-size: 18rem;
+    font-weight: bold;
+    line-height: 1;
+    letter-spacing: 1rem;
+    text-shadow: 4px 4px 0 rgba(0,0,0,0.1);
+  }
+
+  #emoji {
+    font-size: 10rem;
+    line-height: 1;
+  }
+
+  #word {
+    font-size: 3rem;
+    font-weight: bold;
+    color: #374151;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.05); }
+  }
+
+  @keyframes pop {
+    0% { transform: scale(0.3); opacity: 0; }
+    60% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .pop { animation: pop 0.4s ease-out; }
+
+  @media (max-width: 600px) {
+    #letters { font-size: 10rem; }
+    #emoji { font-size: 6rem; }
+    #word { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<p id="prompt">Press any letter!</p>
+
+<div id="letter-display">
+  <div id="letters"></div>
+  <div id="emoji"></div>
+  <div id="word"></div>
+</div>
+
+<script>
+const DATA = {
+  a: { emoji: '🍎', word: 'Apple' },
+  b: { emoji: '🐻', word: 'Bear' },
+  c: { emoji: '🐱', word: 'Cat' },
+  d: { emoji: '🐶', word: 'Dog' },
+  e: { emoji: '🐘', word: 'Elephant' },
+  f: { emoji: '🐸', word: 'Frog' },
+  g: { emoji: '🍇', word: 'Grapes' },
+  h: { emoji: '🐴', word: 'Horse' },
+  i: { emoji: '🍦', word: 'Ice Cream' },
+  j: { emoji: '🪼', word: 'Jellyfish' },
+  k: { emoji: '🪁', word: 'Kite' },
+  l: { emoji: '🦁', word: 'Lion' },
+  m: { emoji: '🐵', word: 'Monkey' },
+  n: { emoji: '🥜', word: 'Nut' },
+  o: { emoji: '🐙', word: 'Octopus' },
+  p: { emoji: '🐧', word: 'Penguin' },
+  q: { emoji: '👸', word: 'Queen' },
+  r: { emoji: '🐰', word: 'Rabbit' },
+  s: { emoji: '⭐', word: 'Star' },
+  t: { emoji: '🐢', word: 'Turtle' },
+  u: { emoji: '☂️', word: 'Umbrella' },
+  v: { emoji: '🌋', word: 'Volcano' },
+  w: { emoji: '🐋', word: 'Whale' },
+  x: { emoji: '🎸', word: 'Xylophone' },
+  y: { emoji: '💛', word: 'Yellow' },
+  z: { emoji: '🦓', word: 'Zebra' },
+};
+
+const COLORS = [
+  '#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4',
+  '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6', '#f43f5e',
+];
+
+const prompt = document.getElementById('prompt');
+const display = document.getElementById('letter-display');
+const lettersEl = document.getElementById('letters');
+const emojiEl = document.getElementById('emoji');
+const wordEl = document.getElementById('word');
+
+let speakTimeout = null;
+
+function speak(text) {
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.8;
+  u.pitch = 1.1;
+  speechSynthesis.speak(u);
+}
+
+function speakLetterThenWord(letter, word) {
+  speechSynthesis.cancel();
+  clearTimeout(speakTimeout);
+  speak(letter);
+  speakTimeout = setTimeout(() => speak(word), 1200);
+}
+
+function show(key) {
+  const info = DATA[key];
+  if (!info) return;
+
+  const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+
+  prompt.style.display = 'none';
+  display.style.display = 'flex';
+  display.classList.remove('pop');
+  void display.offsetWidth; // trigger reflow
+  display.classList.add('pop');
+
+  lettersEl.textContent = key.toUpperCase() + ' ' + key;
+  lettersEl.style.color = color;
+  emojiEl.textContent = info.emoji;
+  wordEl.textContent = info.word;
+
+  speakLetterThenWord(key, info.word);
+}
+
+document.addEventListener('keydown', (e) => {
+  const key = e.key.toLowerCase();
+  if (key.length === 1 && key >= 'a' && key <= 'z') {
+    show(key);
+  }
+});
+
+// Touch support: show random letter on tap for babies on tablets
+document.addEventListener('click', () => {
+  const keys = Object.keys(DATA);
+  show(keys[Math.floor(Math.random() * keys.length)]);
+});
+</script>
+
+</body>
+</html>
